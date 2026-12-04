@@ -130,7 +130,8 @@ before acting:
 - `references/helper-timing-and-tracing.md`: read when creating or changing helpers; total, phase and
   nested subtask timing, compact diagnostics, bounded traces, and response-time attribution
 - `references/conversational-helper-design.md`: read when designing or optimizing Computer helpers
-  used during live voice calls; helper boundaries, ID reuse, Browser waits, and response-time checks
+  used during live voice calls; helper boundaries, ID reuse, Browser waits, progress announcements,
+  and response-time checks
 - `references/tasks-contacts-and-communications.md`: Contacts, objectives, communication and
   Computer Tasks, retries, batches, repeating/one-off Tasks, outbound communication, and inbound
   email events
