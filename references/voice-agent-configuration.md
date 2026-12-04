@@ -129,6 +129,38 @@ The API intentionally does not add function-specific validation beyond the curre
 
 Root-level relationships include transfer confirmation/monitoring/attended-transfer controls, recording notice settings, speech timing, the thinking model for Pause & Think, and typed reporting fields. Read the OpenAPI `AgentConfigurationWrite` schema for the complete approved writable set.
 
+### SMS function instructions
+
+When an Agent uses `sendSms`, give the action explicit instructions for when to send, the
+recipient, and approved message content. Enabling the function does not define that business
+policy. Keep its instructions consistent with the root Agent instructions and trusted Task context.
+
+For mixed voice and messaging workflows, define the distinction between a caller-requested text,
+an ordinary in-thread SMS reply, and automated Task outreach. If the owner permits a text requested
+during a voice call without a prior inbound SMS, state that exception explicitly; do not infer it
+from a different Agent's setup. Specify whether delivery is restricted to the current calling phone
+and how the intended recipient/session is established.
+
+For checkout or other personalized links, specify the trusted source, session ownership, resend
+behavior, and what to do when a link is missing or conflicting. Define any approved link preparation
+or offer rules separately; do not invent links, rewrite parameters, or infer discounts from a sample.
+A working Agent can supply a useful pattern, but adapt client-specific links, offers, contacts,
+helpers, and consent rules to the target account.
+
+Also specify:
+
+- Which responses or stop conditions prevent sending.
+- How to avoid sending the same message both in-thread and through `sendSms`, or duplicating the
+  existing Task retry cadence.
+- What counts as a successful function result. Do not equate a successful send with handset delivery;
+  inspect an uncertain result before retrying.
+- For voice calls, how to continue after sending rather than immediately ending the conversation.
+
+Check existing pre-answer and transfer routing when validating a voice-requested text flow: the
+call may leave the Agent before that behavior is reached. Review allowed/blocked examples in staging
+and use only an authorized recipient for an actual delivery test. Configuration read-back verifies
+the instructions, not end-to-end delivery.
+
 ### Webhook actions and Secrets
 
 Agent webhook actions can use values saved in **Settings → Secrets**. Keep the saved secret ID
