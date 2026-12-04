@@ -120,7 +120,10 @@ delegation can help investigate novel work during construction; it must not repl
 
 For Computer helpers used during live calls, read
 [conversational-helper-design.md](conversational-helper-design.md) and apply it to helper selection,
-conversation pacing, retained IDs, and response-time acceptance.
+conversation pacing, retained IDs, and response-time acceptance. For Computer calls that can leave
+the caller waiting, instruct the Agent to include top-level `announceProgress:true` in the `computer`
+function call, following the [progress announcement guidance](conversational-helper-design.md#keep-callers-informed-while-computer-work-runs).
+This is a function argument, not a root Agent configuration setting or a helper business input.
 
 The API intentionally does not add function-specific validation beyond the current Agent update behavior. Use the function guide and current configuration shape; do not infer unsupported fields.
 

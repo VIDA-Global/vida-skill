@@ -77,9 +77,57 @@ in result.diagnostics, verify that they survive the voice result path, and retai
 traces outside conversational context. Measure helper and broader response times separately;
 missing model/orchestration spans remain unknown and overlapping spans are not additive.
 
-Give a brief initial progress notice. Verify runtime support before promising an announcement while
-a helper remains pending; prompt instructions alone cannot guarantee speech during a blocking call.
-Do not invent progress settings or assume delegated async options change a direct helper's behavior.
+## Keep callers informed while Computer work runs
+
+For Computer functions used in live voice conversations, enable progress announcements when an
+operation may leave the caller waiting several seconds. Consider the full response cycle, including
+startup and result delivery, rather than only the helper's measured body time. A lookup with a fast
+external API can still need this treatment.
+
+In the configured `computer` action's instructions, explicitly require `announceProgress:true` in
+those function calls. Put it at the top level beside `task`, `preFunctionReply` and `helper`, not in
+`helper.arguments`, the helper's registered business-input schema, or root Agent configuration.
+Set it on the initial call; do not submit another call after the wait begins just to enable speech.
+Give the initial action-specific notice through `preFunctionReply` as usual. For example:
+
+```json
+{
+  "preFunctionReply": "Let me check the available appointments.",
+  "announceProgress": true,
+  "task": "Read available appointments for the requested date.",
+  "helper": {
+    "name": "find_availability",
+    "arguments": {"date_from": "2027-01-05", "date_to": "2027-01-05"}
+  }
+}
+```
+
+The helper name and date inputs above are illustrative; substitute the exact registered contract
+and caller's requested dates. On live voice calls, `announceProgress:true` lets a registered helper
+run as an asynchronous voice job while still executing that exact helper directly. Do not add
+free-form Computer delegation, a second helper, or artificial sleeps just to obtain a check-in.
+Leave `announceQueued` false and `announceCompletion` true unless the intended workflow needs
+different behavior; these are the defaults, and the initial notice already explains that work began.
+
+`queued`, `in_progress` and `running` are interim states, not a completed lookup, a failed operation,
+or booking confirmation. Retain `computerJobId` when returned and wait for the authoritative final
+Computer result before using its IDs or starting dependent work. Do not poll with another Computer
+call, repeat a mutation, or transfer solely because work is pending. Continue to honor urgent or
+explicit human requests under the Agent's existing routing rules.
+
+Add concise speech guidance to the Agent instructions, for example:
+
+> When the platform requests a progress announcement for pending Computer work, say one brief,
+> natural reassurance, such as "Sorry for the wait. I'm still working on that; please bear with me
+> a little longer." Do not ask a question, call another function, mention internal tools, or claim
+> the action finished. Resume the workflow from the final Computer result.
+
+Verify the deployed timing and voice path rather than promising an exact interval. The current
+implementation uses an eight-second quiet threshold after agent speech, and call activity or
+speech generation can delay playback. `announceProgress` does not configure that interval. Prompt
+text alone cannot override the timer or guarantee speech while the caller or Agent is busy. A
+check-in can require a voice-model turn; keep it brief and avoid unnecessary extra announcements.
+Continue optimizing the underlying operation while using reassurance to reduce silence during waits.
 
 ## Example: appointment workflow
 
@@ -109,6 +157,11 @@ Extend the existing intended-entry-point test with these checks, within authoriz
 - A valid authenticated session and suitable page are reused. Required freshness checks still run.
 - A timeout or uncertain write produces a diagnosable outcome and reconciliation path, without a
   repeated mutation or an unsupported success claim.
+- A representative slow voice operation includes `announceProgress:true`, produces a brief check-in
+  while pending, and resumes from its final result without another helper execution. A queued reply
+  is not mistaken for success or failure. A fast completion leaves no stale pending announcement,
+  and a check-in does not interrupt caller speech. Use authorized test scope; do not replay a
+  production mutation solely to demonstrate the announcement.
 - Record response-time targets and observed results for representative operations, including an
   already authenticated session. Report helper time separately from the broader response cycle,
   explain relevant differences in test scope, and distinguish observations from averages or guarantees.
