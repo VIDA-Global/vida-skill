@@ -137,6 +137,8 @@ before acting:
   email events
 - `references/logs-conversations-and-reporting.md`: bounded log queries, full conversations,
   metrics, experiment analysis, and incident evidence
+- `references/mcp-tools.md`: listing and calling the MCP tools a builder connected to an Agent;
+  these endpoints take the key in the `Authorization: Bearer` header, not the `token` parameter
 - `references/platform-administration.md`: account hierarchy, onboarding, members, tokens,
   optional reseller/partner capabilities, billing providers, templates, inbound-email policy,
   webhooks, domains, and embedded access
