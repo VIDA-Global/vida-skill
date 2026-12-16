@@ -10,29 +10,32 @@ Read this reference when creating, editing, publishing, versioning, or experimen
 
 Never use an `agentConfigId` as `targetAccountId`.
 
-## Select the conversation workflow
+## Select the agent configuration
 
-Use the selected `pageContext.agentConfigId` or the workflow the user named. Scope all requests to
+Use the selected `pageContext.agentConfigId` or the configuration the user named. Scope all requests to
 the owning Agent. Resolve the live and draft IDs with `GET /api/v2/agents`. Each named pair shares
 `defaultAgent` (live) and `stagingAgent` (draft). Verify both belong to the Agent. If the selection
-is ambiguous, archived or unavailable, stop and clarify. Never retry against the original workflow.
+is ambiguous, archived or unavailable, stop and clarify. Never retry against the original configuration.
 
 - Read each ID with `GET /api/v2/agent/{agentConfigId}`. Use `replaceTemplateVars=false` when
   editing template text to preserve placeholders. Save changes with the draft ID in `POST /api/v2/agent`
-  body `id`. Test the draft. Keep the account name unchanged when editing the workflow title.
+  body `id`. Test the draft. Keep the account name unchanged when editing the configuration title.
 - For publish or revert, send the live ID as body `agentConfigId` to `POST /api/v2/agent/publish`
-  or `POST /api/v2/agent/revert`. Re-read the pair to verify. Omit this field for the original workflow.
-- To create a workflow, send `title` to `POST /api/v2/agents`. This copies the published default.
+  or `POST /api/v2/agent/revert`. Re-read the pair to verify. Omit this field for the original configuration.
+- To create a configuration, send `title` to `POST /api/v2/agents`. This copies the published default.
   Optionally pass the source configuration as `agentConfigId`. The new draft has no channel assignments.
 - Read `GET /api/v2/agentEventRules` before changing routing. With approval, POST only the intended
   events there, e.g. `{"inbound-voice":"campaLive"}`. Use a published live ID or null to restore
   inheritance. Each event has one owner. Launching a Task requires no change to channel assignments.
+- To archive a named configuration on request, use its live ID in `POST /api/v2/agent` with
+  `{"id":"campaLive","archiveAgentConfig":true}`. Check event assignments, open Computer Tasks and
+  active or paused schedules first. Ask before changing any dependencies.
 
 ## Read, change, verify, publish
 
-1. Read the selected draft by ID. For the original workflow use
+1. Read the selected draft by ID. For the original configuration use
    `GET /api/v2/agentEventRules/staging?targetAccountId=...`.
-2. Read the selected live configuration by ID. For the original workflow use
+2. Read the selected live configuration by ID. For the original configuration use
    `GET /api/v2/agentEventRules/default?targetAccountId=...` and use it as the editing base if the
    original staging record is empty. Identify preexisting differences before editing.
 3. Save the original response before editing.

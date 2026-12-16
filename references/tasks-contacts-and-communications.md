@@ -63,8 +63,8 @@ Agent account that will perform the work and normally equals the query scope. `e
 reusable correlation data, not an idempotency key. Reconcile existing Tasks before retrying an
 uncertain create.
 
-For a specific workflow, verify the published live ID on the performing Agent using
-[the configuration guide](voice-agent-configuration.md#select-the-conversation-workflow).
+For a specific configuration, verify the published live ID on the performing Agent using
+[the configuration guide](voice-agent-configuration.md#select-the-agent-configuration).
 Keep `accountId` numeric. Never substitute a draft or drop a rejected selection.
 
 - For `call`, `text` and `email`, send the live ID in Task `agentId`. Omit it for channel routing.
