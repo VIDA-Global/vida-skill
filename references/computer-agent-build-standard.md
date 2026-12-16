@@ -89,6 +89,20 @@ access them through helpers. Store required static resources in `assets/`, retai
 in `outputs/`, and disposable intermediates in `tmp/`. A workflow that consumes a prior output must
 declare that input explicitly; it must not search old runs or scratch to infer its state.
 
+## Browser readiness before work
+
+Before every Browser-backed run, including scheduled and on-demand work, use a read-only check
+to confirm that the execution can reach the selected Agent's Browser profile. For authenticated
+workflows, verify the expected site, tenant, and sign-in separately before reading or changing
+business data.
+
+For a lazy-start or idle Browser, start it and wait for its automation endpoint to respond before
+invoking a helper that depends on that connection. Use a registered Browser-independent helper for
+the readiness check if the Browser helper requires the connection before its own code can run.
+Follow the [Browser automation session and CDP discovery procedure](computer-agent-configuration.md#browser-access-and-workflow-generation).
+If readiness or authentication still fails after bounded recovery, stop before business work and
+report the specific failed check. Preserve any valid saved sign-in.
+
 ## Task and on-demand entry points
 
 For recurring work, use a repeating Task with an explicit cadence and timezone where applicable.
@@ -141,6 +155,8 @@ Reuse the existing safe test; do not add production mutations solely for profili
 3. Test the intended entry point in a fresh execution, without relying on the builder's conversational
    session, memory, or scratch files. Reuse declared business state and authenticated Browser
    profiles as intended; do not reset an existing customer session to test this.
+   For scheduled Browser work, verify the scheduled entry point after the Browser has gone idle.
+   Confirm a failed readiness check stops business work.
 4. For recurring work, create the Task paused, inspect one controlled run, and verify a second run
    skips or reconciles prior work. Activate only within the user's authorized scope.
 5. Account for every authored runtime dependency in the skill inventory. Check that no required
