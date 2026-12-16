@@ -8,13 +8,33 @@ Read this reference when creating, editing, publishing, versioning, or experimen
 - `agentConfigId` is the ID of a staging, live, or saved agent configuration record. Staging and live normally have different IDs.
 - `versionId` identifies a saved snapshot.
 
-Never use an `agentConfigId` as `targetAccountId`. Public requests and explanations must use `agentConfigId`; do not introduce alternate configuration-ID terminology.
+Never use an `agentConfigId` as `targetAccountId`.
+
+## Select the conversation workflow
+
+Use the selected `pageContext.agentConfigId` or the workflow the user named. Scope all requests to
+the owning Agent. Resolve the live and draft IDs with `GET /api/v2/agents`. Each named pair shares
+`defaultAgent` (live) and `stagingAgent` (draft). Verify both belong to the Agent. If the selection
+is ambiguous, archived or unavailable, stop and clarify. Never retry against the original workflow.
+
+- Read each ID with `GET /api/v2/agent/{agentConfigId}`. Use `replaceTemplateVars=false` when
+  editing template text to preserve placeholders. Save changes with the draft ID in `POST /api/v2/agent`
+  body `id`. Test the draft. Keep the account name unchanged when editing the workflow title.
+- For publish or revert, send the live ID as body `agentConfigId` to `POST /api/v2/agent/publish`
+  or `POST /api/v2/agent/revert`. Re-read the pair to verify. Omit this field for the original workflow.
+- To create a workflow, send `title` to `POST /api/v2/agents`. This copies the published default.
+  Optionally pass the source configuration as `agentConfigId`. The new draft has no channel assignments.
+- Read `GET /api/v2/agentEventRules` before changing routing. With approval, POST only the intended
+  events there, e.g. `{"inbound-voice":"campaLive"}`. Use a published live ID or null to restore
+  inheritance. Each event has one owner. Launching a Task requires no change to channel assignments.
 
 ## Read, change, verify, publish
 
-1. Read `GET /api/v2/agentEventRules/staging?targetAccountId=...`.
-2. Read `GET /api/v2/agentEventRules/default?targetAccountId=...` for live configuration. Use it as
-   the editing base if staging is empty; otherwise identify any preexisting staging/live differences.
+1. Read the selected draft by ID. For the original workflow use
+   `GET /api/v2/agentEventRules/staging?targetAccountId=...`.
+2. Read the selected live configuration by ID. For the original workflow use
+   `GET /api/v2/agentEventRules/default?targetAccountId=...` and use it as the editing base if the
+   original staging record is empty. Identify preexisting differences before editing.
 3. Save the original response before editing.
 4. Discover dynamic values and account eligibility:
    - `GET /api/v2/models/supported?targetAccountId=...`
@@ -28,7 +48,7 @@ Never use an `agentConfigId` as `targetAccountId`. Public requests and explanati
    intent using `POST /api/v2/agent/publish?targetAccountId=...`. Publishing releases the staged
    configuration, not just this edit. Preserve unrelated staged work and do not release it unless
    it is within the authorized scope.
-9. Re-read `/agentEventRules/default` and verify the live values.
+9. Re-read the selected live configuration and verify the values.
 
 Arrays such as `actions`, `apps`, `skills`, and `reportingFields` are complete authored arrays when supplied. Read and preserve members the user did not ask to remove. Do not write calculated response fields such as function `allowed`, `reason`, or `missingRequirement`, `activeEventRules`, or `effectiveReportingFields`.
 
