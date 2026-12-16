@@ -63,6 +63,17 @@ Agent account that will perform the work and normally equals the query scope. `e
 reusable correlation data, not an idempotency key. Reconcile existing Tasks before retrying an
 uncertain create.
 
+For a specific configuration, verify the published live ID on the performing Agent using
+[the configuration guide](voice-agent-configuration.md#select-the-agent-configuration).
+Keep `accountId` numeric. Never substitute a draft or drop a rejected selection.
+
+- For `call`, `text` and `email`, send the live ID in Task `agentId`. Omit it for channel routing.
+  Published `taskDefaults` supply business hours and retries. Send intended launch values such as
+  the greeting, message and source number explicitly.
+- Where supported, `computer`, `repeating`, `cronOneOff` and immediate Computer execution use
+  `agentConfigId`. Each run uses that campaign's current published instructions in place of the
+  default. Keep the work and skill references in `taskContext`.
+
 Use `context` for Contact or situation facts and `taskContext` for instructions about the work.
 Task `meta` is retained for filtering and reporting but is not automatically added to the Agent
 prompt.
@@ -171,7 +182,8 @@ Create schedules through the Task API, not private metadata:
 - Cron expressions use five-field minute precision; `everyMs` is at least 60,000.
 - Create paused when review is required before activation.
 
-Scheduled Task updates accept only the documented title, task context, state, and timing fields.
+On schedule edits, omit `agentConfigId` to keep the selection or send null to restore the default.
+Verify the saved selection before running the Task.
 Run a controlled test with `/tasks/{taskId}/run`; `force` runs regardless of due time while `due`
 uses due-only behavior. A `202` proves acceptance, not completion. Inspect `/tasks/{taskId}/runs`;
 `/logs` is communication history, not scheduled-run history. Once `chatRef` appears, follow it for
