@@ -21,7 +21,9 @@ Never use an `agentConfigId` as `targetAccountId`. Public requests and explanati
    - `GET /api/v2/agent/voices?targetAccountId=...`
    - `GET /api/v2/agent/functions?targetAccountId=...`
    - `GET /api/v2/apps?targetAccountId=...`
-5. Send only intended writable settings to `POST /api/v2/agent?targetAccountId=...`. Omitted settings retain their staging values.
+5. For prompt changes, follow [Write compact instructions](#write-compact-instructions) before
+   sending intended writable settings to `POST /api/v2/agent?targetAccountId=...`. Omitted settings
+   retain their staging values.
 6. Re-read staging and compare every intended field.
 7. Test staging when the change affects conversations or tool behavior. If no test operation is exposed, read `references/app-assistance.md` for the existing app staging preview, guide an authorized customer test and inspect actual messages. A prompt read-back alone is not a runtime test.
 8. Confirm the intended release includes all staging/live differences, then publish with explicit
@@ -31,6 +33,34 @@ Never use an `agentConfigId` as `targetAccountId`. Public requests and explanati
 9. Re-read `/agentEventRules/default` and verify the live values.
 
 Arrays such as `actions`, `apps`, `skills`, and `reportingFields` are complete authored arrays when supplied. Read and preserve members the user did not ask to remove. Do not write calculated response fields such as function `allowed`, `reason`, or `missingRequirement`, `activeEventRules`, or `effectiveReportingFields`.
+
+## Write compact instructions
+
+- **Start with Vida's baseline.** Use current product guidance or verified staging behavior for the
+  selected channel, speech mode, and phase. Let Vida handle standard behavior it already supplies,
+  such as conversation mechanics. Write the business workflow and intentional overrides. Keep a
+  required behavior until its coverage by the baseline is verified.
+- **Write decisions and fallbacks.** State the trigger, next action, and outcome for missing or
+  uncertain information. Express restrictions as eligibility conditions or a safe alternative.
+  Preserve safety, consent, and write safeguards. For example: “Use the existing open ticket when
+  one is found. Create a ticket only after confirming the location and finding no open ticket. If
+  either check is inconclusive, collect the details for staff review.”
+- **Review the full configuration before editing.** Read the main prompt, action instructions
+  (including Pre Answer and Post Convo), reporting field instructions, and relevant linked knowledge.
+  Update the section that owns each affected decision. Consolidate related duplicate rules and
+  examples within the requested scope. Where phases cannot read the same instructions, give each
+  phase the shortest contract it needs to enforce the rule and pass the result to the next phase.
+- **Keep tool instructions focused.** Specify when to call, the arguments, the usable result, and
+  failure handling. Give each phase its own trigger and handoff. Use existing tools or integrations
+  for deterministic validation, formatting, and templates when they support it. Retain a knowledge
+  link when it supplies distinct information the workflow uses. Reference data from its
+  authoritative source and keep longer examples in test fixtures when examples are needed there.
+
+For a material prompt rewrite, compare character counts before and after for the main instructions
+and each affected action. Review growth that spreads one decision across sections. Replay matching
+staging scenarios with the same model and channel, including success, a relevant edge case, and a
+tool failure. Check the outcome and tool calls, and compare input and cached input tokens when
+available. Character counts measure configured text. Use runtime measurements to assess token use.
 
 ## Intelligence
 
